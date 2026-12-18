@@ -136,13 +136,14 @@ static class Fixer
     static IntPtr BufLayout = IntPtr.Zero;
     static IntPtr BufWnd = IntPtr.Zero;
 
-    static bool shiftDown, shiftSolo;
-    static int lastSoloShiftUp;
+    static bool shiftDown, ctrlDown, tapValid;
+    static int tapKind, lastTapKind, lastTapUp;
     static volatile bool busy;
 
     // options
     public static volatile bool Enabled = true;
-    public static volatile bool UseDoubleShift = true;
+    public static volatile bool UseDoubleCtrl = true;
+    public static volatile bool UseDoubleShift = false; // off by default: 5 x Shift opens Windows' Sticky Keys prompt
     public static volatile bool UsePauseKey = true;
     public static int EnglishTargetLang = LANG_HY;
 
@@ -223,7 +224,11 @@ static class Fixer
             int msg = wParam.ToInt32();
             if (msg == 0x201 || msg == 0x204 || msg == 0x207) // L/R/M button down
             {
-                Reset(); shiftSolo = false; lastSoloShiftUp = 0;
+                Reset(); tapValid = false; lastTapUp = 0;
+            }
+            else if (msg == 0x20A || msg == 0x20E) // wheel (e.g. Ctrl+scroll to zoom) is not a tap
+            {
+                tapValid = false; lastTapUp = 0;
             }
         }
         return Native.CallNextHookEx(mouseHook, nCode, wParam, lParam);
@@ -248,33 +253,49 @@ static class Fixer
         bool up = msg == 0x101 || msg == 0x105;
         int vk = (int)k.vkCode;
 
-        if (vk == 0x10 || vk == 0xA0 || vk == 0xA1)
+        // ---- double-tap detection for Ctrl and Shift (a tap = press and release with no other key) ----
+        int kind = 0; // 1 = Shift, 2 = Ctrl
+        if (vk == 0x10 || vk == 0xA0 || vk == 0xA1) kind = 1;
+        else if (vk == 0x11 || vk == 0xA2 || vk == 0xA3)
+        {
+            // AltGr sends a fake left Ctrl (scan code with bit 0x200): never a tap
+            if ((k.scanCode & 0x200) != 0) { tapValid = false; lastTapUp = 0; return; }
+            kind = 2;
+        }
+
+        if (kind != 0)
         {
             if (down)
             {
-                if (!shiftDown)
+                bool wasDown = kind == 1 ? shiftDown : ctrlDown;
+                if (!wasDown)
                 {
-                    shiftDown = true;
-                    shiftSolo = !(Pressed(0x11) || Pressed(0x12) || Pressed(0x5B) || Pressed(0x5C));
+                    if (kind == 1) shiftDown = true; else ctrlDown = true;
+                    if (lastTapKind != kind) lastTapUp = 0;
+                    tapKind = kind;
+                    bool others = kind == 1 ? (Pressed(0x11) || Pressed(0x12) || Pressed(0x5B) || Pressed(0x5C))
+                                            : (Pressed(0x10) || Pressed(0x12) || Pressed(0x5B) || Pressed(0x5C));
+                    tapValid = !others;
                 }
             }
             else if (up)
             {
-                shiftDown = false;
-                if (shiftSolo && UseDoubleShift)
+                if (kind == 1) shiftDown = false; else ctrlDown = false;
+                bool enabled = kind == 1 ? UseDoubleShift : UseDoubleCtrl;
+                if (tapValid && tapKind == kind && enabled)
                 {
                     int now = Environment.TickCount;
-                    if (lastSoloShiftUp != 0 && now - lastSoloShiftUp < 400) { lastSoloShiftUp = 0; Trigger(); }
-                    else lastSoloShiftUp = now;
+                    if (lastTapUp != 0 && lastTapKind == kind && now - lastTapUp < 400) { lastTapUp = 0; Trigger(); }
+                    else { lastTapUp = now; lastTapKind = kind; }
                 }
-                else lastSoloShiftUp = 0;
-                shiftSolo = false;
+                else lastTapUp = 0;
+                tapValid = false;
             }
             return;
         }
 
         if (!down) return;
-        shiftSolo = false; lastSoloShiftUp = 0;
+        tapValid = false; lastTapUp = 0;
 
         if (vk == 0x13) { if (UsePauseKey) Trigger(); return; } // Pause/Break
 

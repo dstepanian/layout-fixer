@@ -13,13 +13,13 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Fixes text typed in the wrong keyboard layout (Armenian / English / Russian)")]
 [assembly: AssemblyCopyright("Copyright © 2026 David Stepanian. MIT License.")]
 [assembly: AssemblyCompany("David Stepanian")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyInformationalVersion("1.0.1")]
 
 static class Program
 {
-    public const string VersionText = "1.0";
+    public const string VersionText = "1.0.1";
     public static TrayApp Tray;
 
     static Mutex mutex;
@@ -93,10 +93,14 @@ static class Program
         bool installMode = !Installer.IsRunningInstalled && !HasArg(args, "--portable");
         bool justInstalled = HasArg(args, "--installed");
 
+        // --side-by-side (developer testing): run next to an installed copy without touching it
+        string suffix = HasArg(args, "--side-by-side") ? "_Test" : "";
+        if (suffix.Length > 0) installMode = false;
+
         bool created;
-        mutex = new Mutex(true, "LayoutFixer_SingleInstance", out created);
-        showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, "LayoutFixer_Show");
-        quitEvent = new EventWaitHandle(false, EventResetMode.AutoReset, "LayoutFixer_Quit");
+        mutex = new Mutex(true, "LayoutFixer_SingleInstance" + suffix, out created);
+        showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, "LayoutFixer_Show" + suffix);
+        quitEvent = new EventWaitHandle(false, EventResetMode.AutoReset, "LayoutFixer_Quit" + suffix);
         if (!created)
         {
             if (installMode)

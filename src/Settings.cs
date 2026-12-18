@@ -37,10 +37,24 @@ static class Settings
         set { Set("Lang", value); Raise(); }
     }
 
+    public static bool DoubleCtrl
+    {
+        get { return (int)Get("DoubleCtrl", 1) != 0; }
+        set { Set("DoubleCtrl", value ? 1 : 0); Fixer.UseDoubleCtrl = value; Raise(); }
+    }
+
+    // Off by default: pressing Shift 5 times opens Windows' Sticky Keys prompt.
+    // Stored under a new name so 1.0.0 installs (where it was on) also switch to Ctrl.
     public static bool DoubleShift
     {
-        get { return (int)Get("DoubleShift", 1) != 0; }
-        set { Set("DoubleShift", value ? 1 : 0); Fixer.UseDoubleShift = value; }
+        get { return (int)Get("DoubleShift2", 0) != 0; }
+        set { Set("DoubleShift2", value ? 1 : 0); Fixer.UseDoubleShift = value; Raise(); }
+    }
+
+    /// <summary>The key people should press, as shown in texts: "Ctrl", "Shift" or "Pause".</summary>
+    public static string TriggerKey
+    {
+        get { return DoubleCtrl ? "Ctrl" : DoubleShift ? "Shift" : "Pause"; }
     }
 
     public static bool PauseKey
@@ -69,6 +83,7 @@ static class Settings
 
     public static void ApplyToEngine()
     {
+        Fixer.UseDoubleCtrl = DoubleCtrl;
         Fixer.UseDoubleShift = DoubleShift;
         Fixer.UsePauseKey = PauseKey;
         Fixer.EnglishTargetLang = EnglishTarget;

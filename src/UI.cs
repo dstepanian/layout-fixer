@@ -23,6 +23,17 @@ static class Ui
     public static string L(string en, string hy) { return Hy ? hy : en; }
     public static int Px(int v) { return (int)Math.Round(v * Scale); }
 
+    /// <summary>"tap Ctrl twice" / "press Pause", following the trigger chosen in Settings.</summary>
+    public static string TwiceEn
+    {
+        get { string k = Settings.TriggerKey; return k == "Pause" ? "press Pause" : "tap " + k + " twice"; }
+    }
+
+    public static string TwiceHy
+    {
+        get { string k = Settings.TriggerKey; return k == "Pause" ? "սեղմեք Pause" : "երկու անգամ սեղմեք " + k; }
+    }
+
     public static Font F(float size) { return new Font("Segoe UI", size, FontStyle.Regular); }
     public static Font F(float size, FontStyle style) { return new Font("Segoe UI", size, style); }
 
@@ -318,7 +329,10 @@ class WelcomeForm : Form
         Control ex = Examples(inner);
         if (ex != null) body.Controls.Add(ex);
 
-        Label big = Ui.Text(Ui.L("Just tap Shift twice, quickly", "Պարզապես արագ սեղմեք Shift երկու անգամ"),
+        string key = Settings.TriggerKey;
+        bool pause = key == "Pause";
+        Label big = Ui.Text(pause ? Ui.L("Just press Pause", "Պարզապես սեղմեք Pause")
+                                  : Ui.L("Just tap " + key + " twice, quickly", "Պարզապես արագ սեղմեք " + key + " երկու անգամ"),
                             15f, FontStyle.Bold, Ui.Accent, inner);
         big.Margin = new Padding(0, Ui.Px(10), 0, Ui.Px(2));
         body.Controls.Add(big);
@@ -326,12 +340,13 @@ class WelcomeForm : Form
                                        "Տեքստը կուղղվի, իսկ ստեղնաշարի լեզուն ինքնաբերաբար կփոխվի։"),
                                   10f, FontStyle.Regular, Ui.Muted, inner));
 
-        string[] tips = {
-            Ui.L("Tap Shift twice again to undo.", "Եվս երկու անգամ Shift՝ հետ վերադարձնելու համար։"),
-            Ui.L("For text typed earlier: select it, then tap Shift twice.", "Ավելի վաղ տպած տեքստի համար՝ նշեք այն, ապա երկու անգամ սեղմեք Shift։"),
-            Ui.L("The Pause key works too.", "Կարող եք նաև սեղմել Pause ստեղնը։")
-        };
-        Label tipsLabel = Ui.Text("•  " + string.Join("\n•  ", tips), 10f, FontStyle.Regular, Ui.Ink, inner);
+        System.Collections.Generic.List<string> tips = new System.Collections.Generic.List<string>();
+        tips.Add(pause ? Ui.L("Press Pause again to undo.", "Կրկին սեղմեք Pause՝ հետ վերադարձնելու համար։")
+                       : Ui.L("Tap " + key + " twice again to undo.", "Եվս երկու անգամ " + key + "՝ հետ վերադարձնելու համար։"));
+        tips.Add(Ui.L("For text typed earlier: select it, then " + Ui.TwiceEn + ".",
+                      "Ավելի վաղ տպած տեքստի համար՝ նշեք այն, ապա " + Ui.TwiceHy + "։"));
+        if (!pause && Settings.PauseKey) tips.Add(Ui.L("The Pause key works too.", "Կարող եք նաև սեղմել Pause ստեղնը։"));
+        Label tipsLabel = Ui.Text("•  " + string.Join("\n•  ", tips.ToArray()), 10f, FontStyle.Regular, Ui.Ink, inner);
         tipsLabel.Margin = new Padding(0, Ui.Px(6), 0, Ui.Px(12));
         body.Controls.Add(tipsLabel);
 
@@ -339,8 +354,8 @@ class WelcomeForm : Form
         Label tryTitle = Ui.Text(Ui.L("Try it here", "Փորձեք այստեղ"), 11f, FontStyle.Bold, Ui.Ink, inner);
         tryTitle.Margin = new Padding(0, 0, 0, Ui.Px(2));
         body.Controls.Add(tryTitle);
-        body.Controls.Add(Ui.Text(Ui.L("Type a word in the \"wrong\" language, then tap Shift twice.",
-                                       "Տպեք մի բառ «սխալ» լեզվով, ապա երկու անգամ սեղմեք Shift։"),
+        body.Controls.Add(Ui.Text(Ui.L("Type a word in the \"wrong\" language, then " + Ui.TwiceEn + ".",
+                                       "Տպեք մի բառ «սխալ» լեզվով, ապա " + Ui.TwiceHy + "։"),
                                   9.5f, FontStyle.Regular, Ui.Muted, inner));
         TextBox practice = new TextBox();
         practice.Multiline = true;
@@ -506,8 +521,17 @@ class SettingsForm : Form
         body.Padding = new Padding(Ui.Px(24), Ui.Px(16), Ui.Px(24), Ui.Px(8));
 
         body.Controls.Add(Section(Ui.L("How to fix", "Ինչպես ուղղել"), inner));
-        body.Controls.Add(Check(Ui.L("Double-tap Shift", "Երկու անգամ սեղմելով Shift"), Settings.DoubleShift,
-                                delegate (bool v) { Settings.DoubleShift = v; }));
+        body.Controls.Add(Check(Ui.L("Double-tap Ctrl", "Երկու անգամ սեղմելով Ctrl"), Settings.DoubleCtrl,
+                                delegate (bool v) { Settings.DoubleCtrl = v; }));
+        CheckBox shift = Check(Ui.L("Double-tap Shift", "Երկու անգամ սեղմելով Shift"),
+                               Settings.DoubleShift, delegate (bool v) { Settings.DoubleShift = v; });
+        shift.Margin = new Padding(0, 0, 0, 0);
+        body.Controls.Add(shift);
+        Label shiftNote = Ui.Text(Ui.L("Pressing Shift 5 times opens Windows' Sticky Keys prompt.",
+                                       "5 անգամ սեղմելիս Shift-ը բացում է Windows-ի Sticky Keys պատուհանը։"),
+                                  8.5f, FontStyle.Regular, Color.FromArgb(107, 114, 128), inner - Ui.Px(60));
+        shiftNote.Margin = new Padding(Ui.Px(18), 0, 0, Ui.Px(6));
+        body.Controls.Add(shiftNote);
         body.Controls.Add(Check(Ui.L("Pause key", "Pause ստեղնով"), Settings.PauseKey,
                                 delegate (bool v) { Settings.PauseKey = v; }));
 
@@ -641,8 +665,8 @@ class TrayApp : ApplicationContext
 
         if (justInstalled)
             tray.ShowBalloonTip(10000, Ui.L("LayoutFixer is running", "LayoutFixer-ն աշխատում է"),
-                Ui.L("Tap Shift twice to fix text typed in the wrong language. The icon is near the clock (it may be under ^).",
-                     "Սխալ լեզվով տպածն ուղղելու համար երկու անգամ սեղմեք Shift։ Պատկերակը ժամացույցի մոտ է (կարող է լինել ^ նշանի տակ)։"),
+                Ui.L("To fix text typed in the wrong language, " + Ui.TwiceEn + ". The icon is near the clock (it may be under ^).",
+                     "Սխալ լեզվով տպածն ուղղելու համար " + Ui.TwiceHy + "։ Պատկերակը ժամացույցի մոտ է (կարող է լինել ^ նշանի տակ)։"),
                 ToolTipIcon.Info);
         else if (!Settings.FirstRunDone)
             ShowWelcome();
@@ -652,7 +676,7 @@ class TrayApp : ApplicationContext
     {
         if (tray == null) return;
         string tip = Fixer.Enabled
-            ? Ui.L("LayoutFixer - tap Shift twice to fix", "LayoutFixer - Shift երկու անգամ՝ ուղղելու համար")
+            ? Ui.L("LayoutFixer - " + Ui.TwiceEn + " to fix", "LayoutFixer - " + Ui.TwiceHy + "՝ ուղղելու համար")
             : Ui.L("LayoutFixer - paused", "LayoutFixer - դադարեցված է");
         tray.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip;
         tray.Icon = Fixer.Enabled ? iconOn : iconOff;

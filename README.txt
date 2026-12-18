@@ -1,10 +1,10 @@
-LayoutFixer 1.0
-================
+LayoutFixer 1.0.1
+==================
 
 ՀԱՅԵՐԵՆ
 -------
 Մոռացե՞լ եք փոխել ստեղնաշարի լեզուն և տպել «նբհհը» «hello»-ի փոխարեն։
-Պարզապես արագ սեղմեք Shift երկու անգամ. տեքստը կուղղվի, իսկ լեզուն ինքնաբերաբար կփոխվի։
+Պարզապես արագ սեղմեք Ctrl երկու անգամ. տեքստը կուղղվի, իսկ լեզուն ինքնաբերաբար կփոխվի։
 
 Տեղադրում
   1. Բացեք LayoutFixer.exe-ը։
@@ -13,8 +13,8 @@ LayoutFixer 1.0
   3. Սեղմեք «Տեղադրել»։ Ադմինիստրատորի իրավունքներ պետք չեն։
 
 Օգտագործում
-  • Shift երկու անգամ - ուղղել նոր տպածը (կրկին երկու անգամ՝ հետ վերադարձնել)
-  • Նշեք ցանկացած տեքստ, ապա Shift երկու անգամ - ուղղել նշված տեքստը
+  • Ctrl երկու անգամ - ուղղել նոր տպածը (կրկին երկու անգամ՝ հետ վերադարձնել)
+  • Նշեք ցանկացած տեքստ, ապա Ctrl երկու անգամ - ուղղել նշված տեքստը
   • Pause ստեղնը նույնպես աշխատում է
   • Պատկերակը ժամացույցի մոտ է. սեղմեք այն՝ կարգավորումների համար։
 
@@ -29,7 +29,7 @@ LayoutFixer 1.0
 ENGLISH
 -------
 Forgot to switch the keyboard language and typed "նբհհը" instead of "hello"?
-Just tap Shift twice quickly: the text is fixed and the language switches by itself.
+Just tap Ctrl twice quickly: the text is fixed and the language switches by itself.
 
 Install
   1. Open LayoutFixer.exe.
@@ -37,8 +37,8 @@ Install
   3. Click "Install". No administrator rights needed.
 
 Use
-  • Tap Shift twice - fix what you just typed (tap twice again to undo)
-  • Select any text, then tap Shift twice - fix the selection
+  • Tap Ctrl twice - fix what you just typed (tap twice again to undo)
+  • Select any text, then tap Ctrl twice - fix the selection
   • The Pause key works too
   • The icon sits near the clock; click it for settings.
 

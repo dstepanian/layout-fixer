@@ -3,8 +3,8 @@
 <h1 align="center">LayoutFixer</h1>
 
 <p align="center">
-<b>Typed in the wrong keyboard language? Tap Shift twice.</b><br>
-<b>Սխալ լեզվով տպեցի՞ք։ Սեղմեք Shift երկու անգամ։</b>
+<b>Typed in the wrong keyboard language? Tap Ctrl twice.</b><br>
+<b>Սխալ լեզվով տպեցի՞ք։ Սեղմեք Ctrl երկու անգամ։</b>
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@ Windows 10 / 11 · free · MIT license
 ---
 
 LayoutFixer is a tiny Windows tray app (about 70 KB) for people who switch between **Armenian** and **English** keyboards (and Russian).
-You start typing, look up, and see `նբհհը փըսհգ` instead of `hello world`. Instead of deleting and retyping, just **tap Shift twice**:
+You start typing, look up, and see `նբհհը փըսհգ` instead of `hello world`. Instead of deleting and retyping, just **tap Ctrl twice**:
 the text is retyped in the right language and the keyboard switches for you.
 
 | Armenian | English |
@@ -25,8 +25,9 @@ the text is retyped in the right language and the keyboard switches for you.
 
 ## Features
 
-- **Double-tap Shift** (or press **Pause**) to fix what you just typed. Tap again to undo.
-- **Select any text** and double-tap Shift to fix that text instead.
+- **Double-tap Ctrl** (or press **Pause**) to fix what you just typed. Tap again to undo.
+- **Select any text** and double-tap Ctrl to fix that text instead.
+- Prefer double **Shift**? Turn it on in Settings. It's off by default because pressing Shift 5 times opens Windows' Sticky Keys prompt.
 - Works in **every app**: browsers, Word, Outlook, Telegram, Viber, accounting software and more.
 - Uses the **layouts installed on the PC** (Armenian Typewriter, Phonetic, Eastern/Western, Russian), so every key matches exactly.
 - A small **✓ ՀԱՅ → ENG** hint shows what was changed.
@@ -50,12 +51,12 @@ To update, download the new zip and run it again: it replaces the running copy.
 3. Եթե Windows-ը ցույց տա *«Windows protected your PC»*, սեղմեք **More info → Run anyway**։
 4. Սեղմեք **Տեղադրել**։ Պատկերակը կհայտնվի ժամացույցի մոտ։
 
-Օգտագործում՝ սխալ լեզվով տպելուց հետո արագ երկու անգամ սեղմեք **Shift**։ Կրկին երկու անգամ՝ հետ վերադարձնելու համար։
+Օգտագործում՝ սխալ լեզվով տպելուց հետո արագ երկու անգամ սեղմեք **Ctrl**։ Կրկին երկու անգամ՝ հետ վերադարձնելու համար։
 
 ## Known limits
 
 - Windows doesn't let normal programs type into windows opened **as administrator**, so it can't fix text there.
-- Text you typed and then edited with the mouse or arrow keys is no longer tracked; select it and double-tap Shift instead.
+- Text you typed and then edited with the mouse or arrow keys is no longer tracked; select it and double-tap Ctrl instead.
 
 ## Build from source
 
