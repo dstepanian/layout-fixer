@@ -10,7 +10,7 @@
 <p align="center">
 <a href="https://github.com/dstepanian/layout-fixer/releases/latest/download/LayoutFixer.zip"><b>⬇ Download LayoutFixer.zip</b></a> ·
 <a href="https://dstepanian.github.io/layout-fixer/">Website and live demo</a> ·
-Windows 10 / 11 · free
+Windows 10 / 11 · free · MIT license
 </p>
 
 ---
@@ -79,3 +79,7 @@ To publish a new version: bump the version in `src\Program.cs`, run `.\build.ps1
 ```powershell
 gh release create v1.x.x dist\LayoutFixer.zip dist\LayoutFixer.exe --title "LayoutFixer 1.x.x"
 ```
+
+## License
+
+[MIT](LICENSE): free to use, share and modify.
