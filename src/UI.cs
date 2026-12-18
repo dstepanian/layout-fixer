@@ -321,7 +321,7 @@ class WelcomeForm : Form
         root.Padding = Padding.Empty;
 
         root.Controls.Add(Ui.Header("LayoutFixer",
-            Ui.L("Fixes text typed in the wrong keyboard language", "Սխալ լեզվով տպված տեքստի ուղղիչ"),
+            Ui.L("Wrong language? Fixed.", "Սխալ լեզու՞։ Ուղղվեց։"),
             W, delegate { Settings.Lang = Ui.Hy ? "en" : "hy"; Build(); }));
 
         FlowLayoutPanel body = new FlowLayoutPanel();
@@ -331,43 +331,31 @@ class WelcomeForm : Form
         body.Margin = Padding.Empty;
         body.Padding = new Padding(Ui.Px(24), Ui.Px(18), Ui.Px(24), Ui.Px(6));
 
-        body.Controls.Add(Ui.Text(Ui.L("Forgot to switch the language and typed this?",
-                                       "Մոռացել եք փոխել լեզուն ու տպել այսպե՞ս"),
-                                  11f, FontStyle.Regular, Ui.Ink, inner));
 
         Control ex = Examples(inner);
         if (ex != null) body.Controls.Add(ex);
 
         string key = Settings.TriggerKey;
         bool pause = key == "Pause";
-        Label big = Ui.Text(pause ? Ui.L("Just press Pause", "Պարզապես սեղմեք Pause")
-                                  : Ui.L("Just tap " + key + " twice, quickly", "Պարզապես արագ սեղմեք " + key + " երկու անգամ"),
+        Label big = Ui.Text(pause ? Ui.L("Press Pause", "Սեղմեք Pause")
+                                  : Ui.L("Tap " + key + " twice", "Սեղմեք " + key + " երկու անգամ"),
                             15f, FontStyle.Bold, Ui.Accent, inner);
         big.Margin = new Padding(0, Ui.Px(10), 0, Ui.Px(2));
         body.Controls.Add(big);
-        body.Controls.Add(Ui.Text(Ui.L("The text gets fixed and the keyboard language switches by itself.",
-                                       "Տեքստը կուղղվի, իսկ ստեղնաշարի լեզուն ինքնաբերաբար կփոխվի։"),
-                                  10f, FontStyle.Regular, Ui.Muted, inner));
+
 
         System.Collections.Generic.List<string> tips = new System.Collections.Generic.List<string>();
-        tips.Add(pause ? Ui.L("Press Pause again to undo.", "Կրկին սեղմեք Pause՝ հետ վերադարձնելու համար։")
-                       : Ui.L("Tap " + key + " twice again to undo.", "Եվս երկու անգամ " + key + "՝ հետ վերադարձնելու համար։"));
-        tips.Add(Ui.L("For text typed earlier: select it, then " + Ui.TwiceEn + ".",
-                      "Ավելի վաղ տպած տեքստի համար՝ նշեք այն, ապա " + Ui.TwiceHy + "։"));
-        tips.Add(Ui.L("Copied text (a message, a web page): copy it, " + Ui.TwiceEn + " with nothing selected, then paste.",
-                      "Պատճենված տեքստ (նամակ, կայքէջ)՝ պատճենեք, առանց որևէ բան նշելու " + Ui.TwiceHy + ", ապա տեղադրեք։"));
-        if (!pause && Settings.PauseKey) tips.Add(Ui.L("The Pause key works too.", "Կարող եք նաև սեղմել Pause ստեղնը։"));
+        tips.Add(Ui.L("Again: undo", "Կրկին՝ հետ"));
+        tips.Add(Ui.L("Works on selected or copied text too", "Աշխատում է նաև նշված կամ պատճենված տեքստի հետ"));
         Label tipsLabel = Ui.Text("•  " + string.Join("\n•  ", tips.ToArray()), 10f, FontStyle.Regular, Ui.Ink, inner);
         tipsLabel.Margin = new Padding(0, Ui.Px(6), 0, Ui.Px(12));
         body.Controls.Add(tipsLabel);
 
         // practice box
-        Label tryTitle = Ui.Text(Ui.L("Try it here", "Փորձեք այստեղ"), 11f, FontStyle.Bold, Ui.Ink, inner);
+        Label tryTitle = Ui.Text(Ui.L("Try it", "Փորձեք"), 11f, FontStyle.Bold, Ui.Ink, inner);
         tryTitle.Margin = new Padding(0, 0, 0, Ui.Px(2));
         body.Controls.Add(tryTitle);
-        body.Controls.Add(Ui.Text(Ui.L("Type a word in the \"wrong\" language, then " + Ui.TwiceEn + ".",
-                                       "Տպեք մի բառ «սխալ» լեզվով, ապա " + Ui.TwiceHy + "։"),
-                                  9.5f, FontStyle.Regular, Ui.Muted, inner));
+
         TextBox practice = new TextBox();
         practice.Multiline = true;
         practice.Font = Ui.F(13f);
@@ -381,8 +369,7 @@ class WelcomeForm : Form
         if (!Fixer.HasLang(Fixer.LANG_HY) || !Fixer.HasLang(Fixer.LANG_EN))
             body.Controls.Add(MissingLayoutPanel(inner));
 
-        body.Controls.Add(Ui.Text(Ui.L("Private: nothing you type is saved or sent anywhere. Only your last few typed words are kept in memory so they can be fixed.",
-                                       "Գաղտնիություն․ ծրագիրը ոչինչ չի պահպանում և ոչ մի տեղ չի ուղարկում։ Այն միայն հիշում է վերջին տպածը, որպեսզի կարողանա ուղղել։"),
+        body.Controls.Add(Ui.Text(Ui.L("Nothing is saved or sent.", "Ոչինչ չի պահվում կամ ուղարկվում։"),
                                   8.5f, FontStyle.Regular, Color.FromArgb(107, 114, 128), inner));
         root.Controls.Add(body);
 
@@ -394,7 +381,7 @@ class WelcomeForm : Form
         footer.Margin = Padding.Empty;
 
         chkStartup = new CheckBox();
-        chkStartup.Text = Ui.L("Start automatically with Windows", "Ավտոմատ գործարկել Windows-ի հետ");
+        chkStartup.Text = Ui.L("Start with Windows", "Գործարկել Windows-ի հետ");
         chkStartup.Font = Ui.F(10f);
         chkStartup.AutoSize = true;
         chkStartup.Checked = installMode || Settings.StartWithWindows;
@@ -402,7 +389,7 @@ class WelcomeForm : Form
         footer.Controls.Add(chkStartup);
         chkStartup.Location = new Point(Ui.Px(24), (footer.Height - chkStartup.PreferredSize.Height) / 2);
 
-        Button go = Ui.Primary(installMode ? Ui.L("Install", "Տեղադրել") : Ui.L("Got it", "Լավ, հասկացա"));
+        Button go = Ui.Primary(installMode ? Ui.L("Install", "Տեղադրել") : Ui.L("OK", "Լավ"));
         go.Click += delegate { OnGo(); };
         footer.Controls.Add(go);
         Size ps = go.PreferredSize;
@@ -538,8 +525,7 @@ class SettingsForm : Form
                                Settings.DoubleShift, delegate (bool v) { Settings.DoubleShift = v; });
         shift.Margin = new Padding(0, 0, 0, 0);
         body.Controls.Add(shift);
-        Label shiftNote = Ui.Text(Ui.L("Pressing Shift 5 times opens Windows' Sticky Keys prompt.",
-                                       "5 անգամ սեղմելիս Shift-ը բացում է Windows-ի Sticky Keys պատուհանը։"),
+        Label shiftNote = Ui.Text(Ui.L("Shift 5 times opens Sticky Keys.", "5 անգամ Shift՝ բացվում է Sticky Keys։"),
                                   8.5f, FontStyle.Regular, Color.FromArgb(107, 114, 128), inner - Ui.Px(60));
         shiftNote.Margin = new Padding(Ui.Px(18), 0, 0, Ui.Px(6));
         body.Controls.Add(shiftNote);
@@ -547,9 +533,9 @@ class SettingsForm : Form
                                 delegate (bool v) { Settings.PauseKey = v; }));
 
         body.Controls.Add(Section(Ui.L("Options", "Ընտրանքներ"), inner));
-        body.Controls.Add(Check(Ui.L("Show a small hint when text is fixed", "Ուղղելիս ցույց տալ փոքր հուշում"), Settings.ShowHint,
+        body.Controls.Add(Check(Ui.L("Show a hint", "Ցույց տալ հուշում"), Settings.ShowHint,
                                 delegate (bool v) { Settings.ShowHint = v; }));
-        CheckBox startup = Check(Ui.L("Start automatically with Windows", "Ավտոմատ գործարկել Windows-ի հետ"), Settings.StartWithWindows,
+        CheckBox startup = Check(Ui.L("Start with Windows", "Գործարկել Windows-ի հետ"), Settings.StartWithWindows,
                                  delegate (bool v) { Settings.StartWithWindows = v; });
         startup.Enabled = Installer.IsRunningInstalled;
         body.Controls.Add(startup);
@@ -570,7 +556,7 @@ class SettingsForm : Form
         }
 
         LinkLabel guide = new LinkLabel();
-        guide.Text = Ui.L("Open the guide and practice", "Բացել ուղեցույցը և փորձել");
+        guide.Text = Ui.L("Guide", "Ուղեցույց");
         guide.Font = Ui.F(10f, FontStyle.Bold);
         guide.AutoSize = true;
         guide.Margin = new Padding(0, Ui.Px(12), 0, Ui.Px(8));
@@ -692,8 +678,8 @@ class TrayApp : ApplicationContext
 
         if (justInstalled)
             tray.ShowBalloonTip(10000, Ui.L("LayoutFixer is running", "LayoutFixer-ն աշխատում է"),
-                Ui.L("To fix text typed in the wrong language, " + Ui.TwiceEn + ". The icon is near the clock (it may be under ^).",
-                     "Սխալ լեզվով տպածն ուղղելու համար " + Ui.TwiceHy + "։ Պատկերակը ժամացույցի մոտ է (կարող է լինել ^ նշանի տակ)։"),
+                Ui.L("Wrong language? " + char.ToUpper(Ui.TwiceEn[0]) + Ui.TwiceEn.Substring(1) + ".",
+                     "Սխալ լեզու՞։ " + char.ToUpper(Ui.TwiceHy[0]) + Ui.TwiceHy.Substring(1) + "։"),
                 ToolTipIcon.Info);
         else if (!Settings.FirstRunDone)
             ShowWelcome();
@@ -710,7 +696,7 @@ class TrayApp : ApplicationContext
 
         ContextMenuStrip menu = new ContextMenuStrip();
         menu.Font = Ui.F(10f);
-        ToolStripItem guide = menu.Items.Add(Ui.L("How to use", "Ինչպես օգտագործել"), null, delegate { ShowWelcome(); });
+        ToolStripItem guide = menu.Items.Add(Ui.L("Guide", "Ուղեցույց"), null, delegate { ShowWelcome(); });
         menu.Items.Add(Ui.L("Fix copied text", "Ուղղել պատճենված տեքստը"), null, delegate { Fixer.FixClipboard(); });
         menu.Items.Add(Ui.L("Settings", "Կարգավորումներ"), null, delegate { ShowSettings(); });
         menu.Items.Add(Fixer.Enabled ? Ui.L("Pause", "Դադարեցնել") : Ui.L("Resume", "Վերսկսել"), null,
