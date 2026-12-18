@@ -1,4 +1,4 @@
-﻿// LayoutFixer user interface: tray icon, welcome/practice window, settings, fix hint.
+// LayoutFixer user interface: tray icon, welcome/practice window, settings, fix hint.
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -11,8 +11,8 @@ static class Ui
 {
     public static Control Invoker;
     public static float Scale = 1f;
-    public static readonly Color Accent = Color.FromArgb(37, 99, 235);
-    public static readonly Color AccentDark = Color.FromArgb(29, 78, 216);
+    public static readonly Color Accent = Color.FromArgb(194, 65, 12);    // apricot / burnt orange
+    public static readonly Color AccentDark = Color.FromArgb(154, 52, 18);
     public static readonly Color Ink = Color.FromArgb(17, 24, 39);
     public static readonly Color Muted = Color.FromArgb(75, 85, 99);
     public static readonly Color Soft = Color.FromArgb(243, 244, 246);
@@ -118,20 +118,29 @@ static class Ui
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-            RectangleF r = new RectangleF(0, 0, size, size);
-            Color c1 = paused ? Color.FromArgb(156, 163, 175) : Color.FromArgb(59, 130, 246);
-            Color c2 = paused ? Color.FromArgb(107, 114, 128) : Color.FromArgb(30, 64, 175);
-            using (GraphicsPath p = RoundRect(r, size * 0.22f))
-            using (LinearGradientBrush br = new LinearGradientBrush(new PointF(0, 0), new PointF(size, size), c1, c2))
+            // "apricot keycap": orange tile, a light key with a dark Ա and an orange A; grey when paused
+            float s = size;
+            RectangleF r = new RectangleF(0, 0, s, s);
+            Color top = paused ? Color.FromArgb(176, 180, 188) : Color.FromArgb(255, 159, 67);
+            Color bottom = paused ? Color.FromArgb(120, 126, 136) : Color.FromArgb(234, 88, 12);
+            Color side = paused ? Color.FromArgb(75, 85, 99) : Color.FromArgb(154, 52, 18);
+            Color dark = paused ? Color.FromArgb(55, 65, 81) : Color.FromArgb(124, 45, 18);
+            using (GraphicsPath p = RoundRect(r, s * 0.24f))
+            using (LinearGradientBrush br = new LinearGradientBrush(r, top, bottom, 90f))
                 g.FillPath(br, p);
-            if (size >= 32)
+            if (size >= 24)
             {
-                Glyph(g, "Ա", Color.White, new RectangleF(size * 0.10f, size * 0.10f, size * 0.52f, size * 0.56f));
-                Glyph(g, "A", Color.FromArgb(251, 191, 36), new RectangleF(size * 0.56f, size * 0.52f, size * 0.32f, size * 0.36f));
+                RectangleF key = new RectangleF(s * 0.16f, s * 0.14f, s * 0.68f, s * 0.66f);
+                using (GraphicsPath p = RoundRect(new RectangleF(key.X, key.Y + s * 0.07f, key.Width, key.Height), s * 0.13f))
+                using (SolidBrush b = new SolidBrush(side)) g.FillPath(b, p);
+                using (GraphicsPath p = RoundRect(key, s * 0.13f))
+                using (SolidBrush b = new SolidBrush(Color.FromArgb(255, 251, 245))) g.FillPath(b, p);
+                Glyph(g, "Ա", dark, new RectangleF(key.X + key.Width * 0.12f, key.Y + key.Height * 0.14f, key.Width * 0.46f, key.Height * 0.5f));
+                Glyph(g, "A", bottom, new RectangleF(key.X + key.Width * 0.56f, key.Y + key.Height * 0.48f, key.Width * 0.32f, key.Height * 0.36f));
             }
             else
             {
-                Glyph(g, "Ա", Color.White, new RectangleF(size * 0.16f, size * 0.12f, size * 0.68f, size * 0.74f));
+                Glyph(g, "Ա", Color.White, new RectangleF(s * 0.16f, s * 0.14f, s * 0.68f, s * 0.72f));
             }
         }
         return bmp;
@@ -186,7 +195,7 @@ static class Ui
         t.Location = new Point(Px(94), Px(16));
         h.Controls.Add(t);
 
-        Label s = Text(subtitle, 10f, FontStyle.Regular, Color.FromArgb(219, 234, 254), width - Px(110));
+        Label s = Text(subtitle, 10f, FontStyle.Regular, Color.FromArgb(255, 237, 213), width - Px(110));
         s.Location = new Point(Px(96), Px(54));
         h.Controls.Add(s);
 
@@ -196,7 +205,7 @@ static class Ui
             lang.Text = Hy ? "English" : "Հայերեն";
             lang.Font = F(9.5f, FontStyle.Bold);
             lang.LinkColor = Color.White;
-            lang.ActiveLinkColor = Color.FromArgb(254, 240, 138);
+            lang.ActiveLinkColor = Color.FromArgb(254, 215, 170);
             lang.LinkBehavior = LinkBehavior.HoverUnderline;
             lang.AutoSize = true;
             lang.BackColor = Color.Transparent;

@@ -13,13 +13,13 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Fixes text typed in the wrong keyboard layout (Armenian / English / Russian)")]
 [assembly: AssemblyCopyright("Copyright © 2026 David Stepanian. MIT License.")]
 [assembly: AssemblyCompany("David Stepanian")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
-[assembly: AssemblyInformationalVersion("1.1.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
+[assembly: AssemblyInformationalVersion("1.1.1")]
 
 static class Program
 {
-    public const string VersionText = "1.1";
+    public const string VersionText = "1.1.1";
     public static TrayApp Tray;
 
     static Mutex mutex;

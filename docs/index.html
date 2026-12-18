@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LayoutFixer</title>
+<link rel="icon" type="image/png" href="img/icon.png">
 <meta name="claude:search" content="Landing page for LayoutFixer, a small free Windows tool that fixes text typed in the wrong keyboard layout between Armenian and English (and Russian to English) when you tap Ctrl twice. Visitors can try a live demo in the browser, read how it works, see install steps and a short FAQ, in Armenian or English. Bright blue page with keycap illustrations, similar to Punto Switcher.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800&family=Noto+Sans+Armenian:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#111827,#e5e7eb);--muted:light-dark(#4b5563,#9ca3af);--card:light-dark(#f3f4f6,#111a2e);--line:light-dark(#e5e7eb,#22304d);--blue:#2563eb;--deep:#1e3a8a;--amber:#fbbf24;--red:light-dark(#dc2626,#f87171);--green:light-dark(#15803d,#4ade80)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1c1917);--ink:light-dark(#111827,#e5e7eb);--muted:light-dark(#4b5563,#9ca3af);--card:light-dark(#fff7ed,#292524);--line:light-dark(#fed7aa,#44403c);--brand:#c2410c;--deep:#7c2d12;--peach:#fdba74;--red:light-dark(#dc2626,#f87171);--green:light-dark(#15803d,#4ade80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -24,40 +25,40 @@ h3{font-size:19px}
 p{margin:0 0 1em;max-width:62ch}
 a{color:inherit}
 button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+:focus-visible{outline:3px solid var(--peach);outline-offset:2px}
 
 /* top */
-nav{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--blue);color:#fff;padding:14px max(5vw,16px)}
+nav{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--brand);color:#fff;padding:14px max(5vw,16px)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
 .brand svg{width:34px;height:34px}
 .lang{background:transparent;border:2px solid rgba(255,255,255,.6);color:#fff;border-radius:999px;padding:6px 16px;min-height:40px;font-weight:600}
 .lang:hover{background:rgba(255,255,255,.12)}
 
 /* hero */
-.hero{background:linear-gradient(160deg,var(--blue) 0%,var(--deep) 100%);color:#fff}
+.hero{background:linear-gradient(160deg,var(--brand) 0%,var(--deep) 100%);color:#fff}
 .hero .wrap{display:grid;gap:clamp(28px,4vw,56px);grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.hero .wrap{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center}}
-.hero p{color:#dbeafe;font-size:18px}
+.hero p{color:#ffedd5;font-size:18px}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:12px;font-weight:800;text-decoration:none;border:0}
-.btn.main{background:var(--amber);color:#1f2937}
-.btn.main:hover{background:#fcd34d}
+.btn.main{background:#fff;color:#9a3412}
+.btn.main:hover{background:#ffedd5}
 .btn.ghost{background:rgba(255,255,255,.12);color:#fff}
 .btn.ghost:hover{background:rgba(255,255,255,.2)}
-.meta{margin-top:14px;font-size:14px;color:#bfdbfe}
+.meta{margin-top:14px;font-size:14px;color:#fed7aa}
 
 /* demo window */
-.win{background:#fff;color:#111827;border-radius:14px;box-shadow:0 30px 60px rgba(8,20,60,.45);overflow:hidden;position:relative}
+.win{background:#fff;color:#111827;border-radius:14px;box-shadow:0 30px 60px rgba(67,20,7,.45);overflow:hidden;position:relative}
 .bar{display:flex;align-items:center;justify-content:space-between;background:#f3f4f6;border-bottom:1px solid #e5e7eb;padding:8px 14px;font-size:13px;color:#4b5563}
 .bar i{font-style:normal;letter-spacing:14px}
 .pane{padding:18px}
 textarea{width:100%;min-height:130px;resize:vertical;border:1px solid #d1d5db;border-radius:10px;padding:12px 14px;font:22px/1.4 "Noto Sans","Noto Sans Armenian",sans-serif;color:#111827;background:#f9fafb}
-textarea:focus{outline:3px solid #93c5fd;border-color:var(--blue)}
+textarea:focus{outline:3px solid #fdba74;border-color:var(--brand)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;font-size:15px;color:#374151}
 .key{display:inline-flex;align-items:center;justify-content:center;min-width:64px;padding:6px 14px;border-radius:9px;background:#fff;color:#111827;border:1px solid #cbd5e1;box-shadow:0 4px 0 #94a3b8;font-weight:800;font-size:15px;transition:transform .08s,box-shadow .08s}
 .key.down{transform:translateY(3px);box-shadow:0 1px 0 #94a3b8;background:#fef3c7}
-.fix{margin-left:auto;background:var(--blue);color:#fff;border:0;border-radius:10px;min-height:44px;padding:8px 18px;font-weight:800}
-.fix:hover{background:#1d4ed8}
+.fix{margin-left:auto;background:var(--brand);color:#fff;border:0;border-radius:10px;min-height:44px;padding:8px 18px;font-weight:800}
+.fix:hover{background:#9a3412}
 .tip{position:absolute;right:18px;top:52px;background:#111827;color:#fff;font-weight:800;font-size:14px;padding:6px 12px;border-radius:8px;opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s;pointer-events:none}
 .tip.on{opacity:1;transform:none}
 .small{font-size:13px;color:#6b7280;margin-top:10px}
@@ -72,7 +73,7 @@ textarea:focus{outline:3px solid #93c5fd;border-color:var(--blue)}
 
 /* features */
 .feat{display:grid;gap:22px 40px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:28px}
-.feat div{border-top:3px solid var(--blue);padding-top:14px}
+.feat div{border-top:3px solid var(--brand);padding-top:14px}
 .feat b{display:block;font-size:18px;margin-bottom:4px}
 .feat span{color:var(--muted)}
 
@@ -82,8 +83,8 @@ textarea:focus{outline:3px solid #93c5fd;border-color:var(--blue)}
 @media(min-width:900px){.install .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 ol{margin:0;padding-left:1.3em}
 ol li{margin-bottom:12px;padding-left:4px}
-.dl{background:var(--blue);color:#fff;border-radius:18px;padding:26px}
-.dl p{color:#dbeafe}
+.dl{background:var(--brand);color:#fff;border-radius:18px;padding:26px}
+.dl p{color:#ffedd5}
 .dl .btn{margin-top:6px}
 .dl .none{background:rgba(255,255,255,.12);border-radius:12px;padding:14px 16px;color:#fff;margin:0}
 .smart{display:flex;gap:14px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:18px}
@@ -101,7 +102,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 
 <nav>
   <div class="brand">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1e40af"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#lg)"/><text x="9" y="40" font-size="36" font-weight="800" fill="#fff" font-family="Noto Sans Armenian,Segoe UI,sans-serif">Ա</text><text x="36" y="56" font-size="24" font-weight="800" fill="#fbbf24" font-family="Noto Sans,Segoe UI,sans-serif">A</text></svg>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9f43"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><rect x="10" y="13.5" width="44" height="42" rx="8.5" fill="#9a3412"/><rect x="10" y="9" width="44" height="42" rx="8.5" fill="#fffbf5"/><text x="14.5" y="35" font-size="25" font-weight="800" fill="#7c2d12" font-family="Noto Sans Armenian,Segoe UI,sans-serif">Ա</text><text x="34" y="46.5" font-size="17" font-weight="800" fill="#ea580c" font-family="Noto Sans,Segoe UI,sans-serif">A</text></svg>
     LayoutFixer
   </div>
   <button class="lang" id="lang" type="button"><span lang="hy">English</span><span lang="en">Հայերեն</span></button>
@@ -183,10 +184,10 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
       </div>
     </div>
     <div class="dl">
-      <h3><span lang="hy">LayoutFixer 1.1</span><span lang="en">LayoutFixer 1.1</span></h3>
+      <h3><span lang="hy">LayoutFixer 1.1.1</span><span lang="en">LayoutFixer 1.1.1</span></h3>
       <p><span lang="hy">Windows 10/11 · 78 ԿԲ · առանց zip-ի, ուղղակի բացեք · հայերեն, անգլերեն, ռուսերեն ստեղնաշարեր</span><span lang="en">Windows 10/11 · 78 KB · no zip, just open it · Armenian, English, Russian keyboards</span></p>
       <a class="btn main" id="dlLink" href="#install" hidden><span lang="hy">Ներբեռնել LayoutFixer.exe</span><span lang="en">Download LayoutFixer.exe</span></a>
-      <p class="small" style="color:#bfdbfe"><span lang="hy">Ներբեռնվում է GitHub-ից՝ միշտ վերջին տարբերակը։ Կա նաև <a href="https://github.com/dstepanian/layout-fixer/releases/latest/download/LayoutFixer.zip">zip՝ README-ով</a>։</span><span lang="en">Downloads from GitHub, always the latest version. Also available as a <a href="https://github.com/dstepanian/layout-fixer/releases/latest/download/LayoutFixer.zip">zip with README</a>.</span></p>
+      <p class="small" style="color:#fed7aa"><span lang="hy">Ներբեռնվում է GitHub-ից՝ միշտ վերջին տարբերակը։ Կա նաև <a href="https://github.com/dstepanian/layout-fixer/releases/latest/download/LayoutFixer.zip">zip՝ README-ով</a>։</span><span lang="en">Downloads from GitHub, always the latest version. Also available as a <a href="https://github.com/dstepanian/layout-fixer/releases/latest/download/LayoutFixer.zip">zip with README</a>.</span></p>
       <p class="none" id="dlNone"><span lang="hy">Ներբեռնման հղումը շուտով կավելացվի այստեղ։ Մինչ այդ ծրագիրը խնդրեք այս էջը ձեզ ուղարկողից։</span><span lang="en">The download link will be added here soon. Until then, ask the person who shared this page for the file.</span></p>
     </div>
   </div>
@@ -203,7 +204,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
   </div>
 </section>
 
-<footer class="band"><div class="wrap">LayoutFixer 1.1 · © 2026 David Stepanian · <span lang="hy">Անվճար օգտագործման և տարածման համար</span><span lang="en">Free to use and share</span> · <a href="https://github.com/dstepanian/layout-fixer/blob/main/LICENSE"><span lang="hy">MIT լիցենզիա</span><span lang="en">MIT license</span></a> ·<a href="https://github.com/dstepanian/layout-fixer"><span lang="hy">Ելակետային կոդը GitHub-ում</span><span lang="en">Source code on GitHub</span></a> · <a href="https://github.com/dstepanian/layout-fixer/releases"><span lang="hy">Բոլոր տարբերակները</span><span lang="en">All versions</span></a></div></footer>
+<footer class="band"><div class="wrap">LayoutFixer 1.1.1 · © 2026 David Stepanian · <span lang="hy">Անվճար օգտագործման և տարածման համար</span><span lang="en">Free to use and share</span> · <a href="https://github.com/dstepanian/layout-fixer/blob/main/LICENSE"><span lang="hy">MIT լիցենզիա</span><span lang="en">MIT license</span></a> ·<a href="https://github.com/dstepanian/layout-fixer"><span lang="hy">Ելակետային կոդը GitHub-ում</span><span lang="en">Source code on GitHub</span></a> · <a href="https://github.com/dstepanian/layout-fixer/releases"><span lang="hy">Բոլոր տարբերակները</span><span lang="en">All versions</span></a></div></footer>
 
 <script>
 {
