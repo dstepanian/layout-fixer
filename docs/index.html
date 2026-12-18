@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="hy" data-lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LayoutFixer</title>
+<meta name="claude:search" content="Landing page for LayoutFixer, a small free Windows tool that fixes text typed in the wrong keyboard layout between Armenian and English (and Russian to English) when you tap Shift twice. Visitors can try a live demo in the browser, read how it works, see install steps and a short FAQ, in Armenian or English. Bright blue page with keycap illustrations, similar to Punto Switcher.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800&family=Noto+Sans+Armenian:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#111827,#e5e7eb);--muted:light-dark(#4b5563,#9ca3af);--card:light-dark(#f3f4f6,#111a2e);--line:light-dark(#e5e7eb,#22304d);--blue:#2563eb;--deep:#1e3a8a;--amber:#fbbf24;--red:light-dark(#dc2626,#f87171);--green:light-dark(#15803d,#4ade80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Noto Sans","Noto Sans Armenian",system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+:root[data-lang=hy] [lang=en],:root[data-lang=en] [lang=hy]{display:none}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,54px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:800}
+h3{font-size:19px}
+p{margin:0 0 1em;max-width:62ch}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* top */
+nav{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--blue);color:#fff;padding:14px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
+.brand svg{width:34px;height:34px}
+.lang{background:transparent;border:2px solid rgba(255,255,255,.6);color:#fff;border-radius:999px;padding:6px 16px;min-height:40px;font-weight:600}
+.lang:hover{background:rgba(255,255,255,.12)}
+
+/* hero */
+.hero{background:linear-gradient(160deg,var(--blue) 0%,var(--deep) 100%);color:#fff}
+.hero .wrap{display:grid;gap:clamp(28px,4vw,56px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.hero .wrap{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center}}
+.hero p{color:#dbeafe;font-size:18px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:12px;font-weight:800;text-decoration:none;border:0}
+.btn.main{background:var(--amber);color:#1f2937}
+.btn.main:hover{background:#fcd34d}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff}
+.btn.ghost:hover{background:rgba(255,255,255,.2)}
+.meta{margin-top:14px;font-size:14px;color:#bfdbfe}
+
+/* demo window */
+.win{background:#fff;color:#111827;border-radius:14px;box-shadow:0 30px 60px rgba(8,20,60,.45);overflow:hidden;position:relative}
+.bar{display:flex;align-items:center;justify-content:space-between;background:#f3f4f6;border-bottom:1px solid #e5e7eb;padding:8px 14px;font-size:13px;color:#4b5563}
+.bar i{font-style:normal;letter-spacing:14px}
+.pane{padding:18px}
+textarea{width:100%;min-height:130px;resize:vertical;border:1px solid #d1d5db;border-radius:10px;padding:12px 14px;font:22px/1.4 "Noto Sans","Noto Sans Armenian",sans-serif;color:#111827;background:#f9fafb}
+textarea:focus{outline:3px solid #93c5fd;border-color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;font-size:15px;color:#374151}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:64px;padding:6px 14px;border-radius:9px;background:#fff;color:#111827;border:1px solid #cbd5e1;box-shadow:0 4px 0 #94a3b8;font-weight:800;font-size:15px;transition:transform .08s,box-shadow .08s}
+.key.down{transform:translateY(3px);box-shadow:0 1px 0 #94a3b8;background:#fef3c7}
+.fix{margin-left:auto;background:var(--blue);color:#fff;border:0;border-radius:10px;min-height:44px;padding:8px 18px;font-weight:800}
+.fix:hover{background:#1d4ed8}
+.tip{position:absolute;right:18px;top:52px;background:#111827;color:#fff;font-weight:800;font-size:14px;padding:6px 12px;border-radius:8px;opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s;pointer-events:none}
+.tip.on{opacity:1;transform:none}
+.small{font-size:13px;color:#6b7280;margin-top:10px}
+
+/* steps */
+.steps{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:28px}
+.step{background:var(--card);border-radius:16px;padding:22px}
+.step .pic{height:64px;display:flex;align-items:center;gap:8px;font-size:24px;font-weight:800;margin-bottom:12px;flex-wrap:wrap}
+.bad{color:var(--red);text-decoration:line-through;text-decoration-thickness:2px}
+.good{color:var(--green)}
+.step p{color:var(--muted);margin:0}
+
+/* features */
+.feat{display:grid;gap:22px 40px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:28px}
+.feat div{border-top:3px solid var(--blue);padding-top:14px}
+.feat b{display:block;font-size:18px;margin-bottom:4px}
+.feat span{color:var(--muted)}
+
+/* install */
+.install{background:var(--card)}
+.install .wrap{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.install .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+ol{margin:0;padding-left:1.3em}
+ol li{margin-bottom:12px;padding-left:4px}
+.dl{background:var(--blue);color:#fff;border-radius:18px;padding:26px}
+.dl p{color:#dbeafe}
+.dl .btn{margin-top:6px}
+.dl .none{background:rgba(255,255,255,.12);border-radius:12px;padding:14px 16px;color:#fff;margin:0}
+.smart{display:flex;gap:14px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:18px}
+.smart b{white-space:nowrap}
+
+/* faq */
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:700;font-size:18px;min-height:32px}
+details p{color:var(--muted);margin:10px 0 0}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1e40af"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#lg)"/><text x="9" y="40" font-size="36" font-weight="800" fill="#fff" font-family="Noto Sans Armenian,Segoe UI,sans-serif">Ա</text><text x="36" y="56" font-size="24" font-weight="800" fill="#fbbf24" font-family="Noto Sans,Segoe UI,sans-serif">A</text></svg>
+    LayoutFixer
+  </div>
+  <button class="lang" id="lang" type="button"><span lang="hy">English</span><span lang="en">Հայերեն</span></button>
+</nav>
+
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <h1><span lang="hy">Սխալ լեզվով տպեցի՞ք։ Սեղմեք Shift երկու անգամ։</span><span lang="en">Typed in the wrong language? Tap Shift twice.</span></h1>
+      <p><span lang="hy">LayoutFixer-ը ջնջում և նորից տպում է տեքստը ճիշտ լեզվով, ապա ինքն է փոխում ստեղնաշարը։ Աշխատում է բոլոր ծրագրերում՝ Word, Chrome, Telegram, Outlook և այլն։</span><span lang="en">LayoutFixer erases what you just typed, types it again in the right language and switches the keyboard for you. Works in every app: Word, Chrome, Telegram, Outlook and more.</span></p>
+      <div class="cta">
+        <a class="btn main" href="#install"><span lang="hy">Ներբեռնել և տեղադրել</span><span lang="en">Download and install</span></a>
+        <a class="btn ghost" href="#how"><span lang="hy">Ինչպես է աշխատում</span><span lang="en">How it works</span></a>
+      </div>
+      <div class="meta"><span lang="hy">Անվճար · Windows 10 և 11 · 74 ԿԲ · ադմինիստրատորի իրավունքներ պետք չեն</span><span lang="en">Free · Windows 10 and 11 · 74 KB · no admin rights needed</span></div>
+    </div>
+
+    <div class="win" aria-label="Demo">
+      <div class="bar"><span><span lang="hy">Փորձեք այստեղ</span><span lang="en">Try it here</span></span><i>–□×</i></div>
+      <div class="tip" id="tip">✓ ՀԱՅ → ENG</div>
+      <div class="pane">
+        <textarea id="demo" spellcheck="false" aria-label="Demo text"></textarea>
+        <div class="row">
+          <span class="key" id="k1">Shift</span><span class="key" id="k2">Shift</span>
+          <span><span lang="hy">արագ, երկու անգամ</span><span lang="en">quickly, twice</span></span>
+          <button class="fix" id="fix" type="button"><span lang="hy">Ուղղել</span><span lang="en">Fix it</span></button>
+        </div>
+        <div class="small"><span lang="hy">Սեղմեք տեքստի վրա և երկու անգամ սեղմեք Shift։ Կրկին՝ հետ վերադարձնելու համար։ Կարող եք նաև ինքներդ տպել։</span><span lang="en">Click in the text and tap Shift twice. Again to undo. You can type your own text too.</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <h2><span lang="hy">Երեք վայրկյան՝ ամբողջ նախադասությունը նորից տպելու փոխարեն</span><span lang="en">Three seconds instead of retyping the whole sentence</span></h2>
+    <div class="steps">
+      <div class="step">
+        <div class="pic"><span class="bad">նբհհը</span></div>
+        <h3><span lang="hy">Տպեցիք սխալ լեզվով</span><span lang="en">You typed in the wrong language</span></h3>
+        <p><span lang="hy">Մտածում էիք, որ անգլերեն է, բայց ստեղնաշարը հայերեն էր (կամ հակառակը)։</span><span lang="en">You thought it was English but the keyboard was Armenian (or the other way round).</span></p>
+      </div>
+      <div class="step">
+        <div class="pic"><span class="key">Shift</span><span class="key">Shift</span></div>
+        <h3><span lang="hy">Երկու անգամ Shift</span><span lang="en">Tap Shift twice</span></h3>
+        <p><span lang="hy">Ոչինչ ջնջելու կարիք չկա։ Pause ստեղնը նույնպես աշխատում է։</span><span lang="en">No need to delete anything. The Pause key works too.</span></p>
+      </div>
+      <div class="step">
+        <div class="pic"><span class="good">hello ✓</span></div>
+        <h3><span lang="hy">Ուղղված է, լեզուն փոխված</span><span lang="en">Fixed, language switched</span></h3>
+        <p><span lang="hy">Շարունակեք տպել։ Կարճ հուշում է երևում, թե որ լեզվից որին է փոխվել։</span><span lang="en">Keep typing. A small hint shows which language it switched to.</span></p>
+      </div>
+    </div>
+
+    <div class="feat">
+      <div><b><span lang="hy">Ամենուր</span><span lang="en">Everywhere</span></b><span><span lang="hy">Ցանկացած ծրագրում, որտեղ տպում եք՝ զննարկիչ, Office, մեսենջերներ, հաշվապահական ծրագրեր։</span><span lang="en">Any app where you type: browsers, Office, messengers, accounting software.</span></span></div>
+      <div><b><span lang="hy">Նշված տեքստ</span><span lang="en">Selected text</span></b><span><span lang="hy">Ավելի վաղ տպածը նշեք մկնիկով և երկու անգամ սեղմեք Shift։</span><span lang="en">Select older text with the mouse, then tap Shift twice.</span></span></div>
+      <div><b><span lang="hy">Ձեր ստեղնաշարով</span><span lang="en">Your own keyboard</span></b><span><span lang="hy">Կարդում է համակարգչում տեղադրված դասավորությունները՝ հայերեն գրամեքենա, հնչյունային, ռուսերեն։</span><span lang="en">Reads the layouts installed on the PC: Armenian Typewriter, Phonetic, Russian.</span></span></div>
+      <div><b><span lang="hy">Գաղտնի</span><span lang="en">Private</span></b><span><span lang="hy">Ինտերնետ չի օգտագործում, ոչինչ չի պահպանում։ Հիշում է միայն վերջին տպածը՝ ուղղելու համար։</span><span lang="en">No internet, nothing saved. It only keeps your last few typed words in memory to fix them.</span></span></div>
+      <div><b><span lang="hy">Հեշտ կարգավորում</span><span lang="en">Easy settings</span></b><span><span lang="hy">Հայերեն և անգլերեն ինտերֆեյս, ուղեցույց և փորձելու դաշտ առաջին գործարկման ժամանակ։</span><span lang="en">Armenian and English interface, with a guide and practice box on first start.</span></span></div>
+      <div><b><span lang="hy">Մաքուր հեռացում</span><span lang="en">Clean uninstall</span></b><span><span lang="hy">Պատկերակ → Կարգավորումներ → Ապատեղադրել։ Ոչ մի հետք։</span><span lang="en">Tray icon → Settings → Uninstall. Leaves nothing behind.</span></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="install band" id="install">
+  <div class="wrap">
+    <div>
+      <h2><span lang="hy">Տեղադրում՝ մեկ րոպեում</span><span lang="en">Install in a minute</span></h2>
+      <ol>
+        <li><span lang="hy">Ներբեռնեք <b>LayoutFixer.zip</b>-ը և բացեք այն։</span><span lang="en">Download <b>LayoutFixer.zip</b> and open it.</span></li>
+        <li><span lang="hy">Կրկնակի սեղմեք <b>LayoutFixer.exe</b>-ի վրա։</span><span lang="en">Double-click <b>LayoutFixer.exe</b>.</span></li>
+        <li><span lang="hy">Սեղմեք <b>Տեղադրել</b>։ Վերջ․ պատկերակը կհայտնվի ժամացույցի մոտ։</span><span lang="en">Click <b>Install</b>. Done: the icon appears near the clock.</span></li>
+      </ol>
+      <div class="smart">
+        <b>SmartScreen</b>
+        <span><span lang="hy">Եթե Windows-ը ցույց տա «Windows protected your PC», սեղմեք <b>More info</b> → <b>Run anyway</b>։ Սա նորմալ է փոքր ծրագրերի համար, որոնք դեռ թվային ստորագրություն չունեն։</span><span lang="en">If Windows shows "Windows protected your PC", click <b>More info</b> → <b>Run anyway</b>. This is normal for small tools without a paid code-signing certificate.</span></span>
+      </div>
+    </div>
+    <div class="dl">
+      <h3><span lang="hy">LayoutFixer 1.0</span><span lang="en">LayoutFixer 1.0</span></h3>
+      <p><span lang="hy">Windows 10/11 · 48 ԿԲ zip · հայերեն, անգլերեն, ռուսերեն ստեղնաշարեր</span><span lang="en">Windows 10/11 · 48 KB zip · Armenian, English, Russian keyboards</span></p>
+      <a class="btn main" id="dlLink" href="#install" hidden><span lang="hy">Ներբեռնել LayoutFixer.zip</span><span lang="en">Download LayoutFixer.zip</span></a>
+      <p class="small" style="color:#bfdbfe"><span lang="hy">Ներբեռնվում է GitHub-ից՝ միշտ վերջին տարբերակը։</span><span lang="en">Downloads from GitHub, always the latest version.</span></p>
+      <p class="none" id="dlNone"><span lang="hy">Ներբեռնման հղումը շուտով կավելացվի այստեղ։ Մինչ այդ ծրագիրը խնդրեք այս էջը ձեզ ուղարկողից։</span><span lang="en">The download link will be added here soon. Until then, ask the person who shared this page for the file.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2><span lang="hy">Հաճախ տրվող հարցեր</span><span lang="en">Questions</span></h2>
+    <details><summary><span lang="hy">Անվտա՞նգ է։</span><span lang="en">Is it safe?</span></summary><p><span lang="hy">Այո։ Ծրագիրը ցանցին չի միանում և ոչինչ չի գրում սկավառակին, բացի իր կարգավորումներից։ Վերջին տպածը պահվում է միայն հիշողության մեջ և ջնջվում է, երբ սեղմում եք մկնիկը, Enter-ը կամ փոխում պատուհանը։</span><span lang="en">Yes. It never connects to the network and writes nothing to disk except its own settings. Your last typed words are kept only in memory and are cleared when you click, press Enter or switch windows.</span></p></details>
+    <details><summary><span lang="hy">Ինչո՞ւ է Windows-ը զգուշացնում։</span><span lang="en">Why does Windows show a warning?</span></summary><p><span lang="hy">SmartScreen-ը զգուշացնում է այն ծրագրերի համար, որոնք դեռ շատ մարդիկ չեն ներբեռնել և չունեն վճարովի թվային ստորագրություն։ Սեղմեք More info → Run anyway։</span><span lang="en">SmartScreen warns about programs that few people have downloaded yet and that have no paid code-signing certificate. Click More info → Run anyway.</span></p></details>
+    <details><summary><span lang="hy">Ո՞ր լեզուներն են աջակցվում։</span><span lang="en">Which languages are supported?</span></summary><p><span lang="hy">Անգլերեն ⇄ հայերեն (ցանկացած հայերեն դասավորություն) և ռուսերեն → անգլերեն։ Կարգավորումներում կարող եք ընտրել, որ անգլերենը փոխվի ռուսերենի։</span><span lang="en">English ⇄ Armenian (any Armenian layout) and Russian → English. In Settings you can make English convert to Russian instead.</span></p></details>
+    <details><summary><span lang="hy">Որոշ ծրագրում չի աշխատում</span><span lang="en">It doesn't work in one program</span></summary><p><span lang="hy">Windows-ը թույլ չի տալիս սովորական ծրագրերին տպել «ադմինիստրատորի անունից» բացված պատուհաններում։ Մյուս բոլոր դեպքերում, եթե ինչ-որ բան չաշխատի, տեղեկացրեք մեզ։</span><span lang="en">Windows doesn't let normal programs type into windows opened "as administrator". For anything else that misbehaves, let us know.</span></p></details>
+    <details><summary><span lang="hy">Ինչպե՞ս հեռացնել։</span><span lang="en">How do I remove it?</span></summary><p><span lang="hy">Սեղմեք պատկերակը ժամացույցի մոտ → Կարգավորումներ → Ապատեղադրել։</span><span lang="en">Click the icon near the clock → Settings → Uninstall.</span></p></details>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">LayoutFixer 1.0 · <span lang="hy">Անվճար օգտագործման և տարածման համար</span><span lang="en">Free to use and share</span> · <a href="https://github.com/dstepanian/layout-fixer"><span lang="hy">Ելակետային կոդը GitHub-ում</span><span lang="en">Source code on GitHub</span></a> · <a href="https://github.com/dstepanian/layout-fixer/releases"><span lang="hy">Բոլոր տարբերակները</span><span lang="en">All versions</span></a></div></footer>
+
+<script>
+{
+  // Download link: set this once LayoutFixer.zip is hosted somewhere shareable.
+  const DOWNLOAD_URL = "https://github.com/dstepanian/layout-fixer/releases/latest/download/LayoutFixer.zip";
+
+  // EN <-> Armenian Typewriter, by physical key (exported from Windows' own layouts)
+  const M = [["1","ֆ"],["2","ձ"],["3","-"],["4",","],["5","։"],["6","՞"],["7","․"],["8","՛"],["9",")"],["0","օ"],["-","է"],["=","ղ"],["q","ճ"],["w","փ"],["e","բ"],["r","ս"],["t","մ"],["y","ո"],["u","ւ"],["i","կ"],["o","ը"],["p","թ"],["[","ծ"],["]","ց"],["a","ջ"],["s","վ"],["d","գ"],["f","ե"],["g","ա"],["h","ն"],["j","ի"],["k","տ"],["l","հ"],[";","պ"],["'","ր"],["`","՝"],["\\","»"],["z","ժ"],["x","դ"],["c","չ"],["v","յ"],["b","զ"],["n","լ"],["m","ք"],[",","խ"],[".","շ"],["/","ռ"],["!","Ֆ"],["@","Ձ"],["$","֏"],["%","֊"],["^","—"],["&","և"],["*","՚"],[")","Օ"],["_","Է"],["+","Ղ"],["Q","Ճ"],["W","Փ"],["E","Բ"],["R","Ս"],["T","Մ"],["Y","Ո"],["U","Ւ"],["I","Կ"],["O","Ը"],["P","Թ"],["{","Ծ"],["}","Ց"],["A","Ջ"],["S","Վ"],["D","Գ"],["F","Ե"],["G","Ա"],["H","Ն"],["J","Ի"],["K","Տ"],["L","Հ"],[":","Պ"],["\"","Ր"],["~","՜"],["|","«"],["Z","Ժ"],["X","Դ"],["C","Չ"],["V","Յ"],["B","Զ"],["N","Լ"],["M","Ք"],["<","Խ"],[">","Շ"],["?","Ռ"]];
+  const toHy = new Map(M), toEn = new Map(M.map(([a, b]) => [b, a]));
+  const isHy = s => /[\u0531-\u058F]/.test(s);
+  const conv = s => { const m = isHy(s) ? toEn : toHy; return [...s].map(c => m.get(c) ?? c).join(""); };
+
+  const root = document.documentElement;
+  const demo = document.getElementById("demo");
+  const tip = document.getElementById("tip");
+  const k1 = document.getElementById("k1"), k2 = document.getElementById("k2");
+
+  if (!demo.value) demo.value = conv("Hello, how are you?");
+
+  let tipTimer = 0;
+  function fix() {
+    const a = demo.selectionStart, b = demo.selectionEnd, v = demo.value;
+    const part = a !== b ? v.slice(a, b) : v;
+    if (!part.trim()) return;
+    const from = isHy(part) ? "ՀԱՅ" : "ENG", to = from === "ՀԱՅ" ? "ENG" : "ՀԱՅ";
+    const out = conv(part);
+    demo.value = a !== b ? v.slice(0, a) + out + v.slice(b) : out;
+    if (a !== b) demo.setSelectionRange(a, a + out.length);
+    tip.textContent = "✓ " + from + " → " + to;
+    tip.classList.add("on");
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => tip.classList.remove("on"), 1400);
+    demo.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  let solo = false, last = 0, taps = 0;
+  demo.addEventListener("keydown", e => {
+    if (e.key === "Shift") { if (!e.repeat) solo = true; (taps % 2 ? k2 : k1).classList.add("down"); return; }
+    solo = false; last = 0;
+  });
+  demo.addEventListener("keyup", e => {
+    if (e.key !== "Shift") return;
+    k1.classList.remove("down"); k2.classList.remove("down");
+    if (!solo) { last = 0; return; }
+    solo = false; taps++;
+    const now = performance.now();
+    if (last && now - last < 400) { last = 0; taps = 0; fix(); } else last = now;
+  });
+  demo.addEventListener("pointerdown", () => { solo = false; last = 0; });
+  document.getElementById("fix").addEventListener("click", () => { fix(); demo.focus(); });
+
+  document.getElementById("lang").addEventListener("click", () => {
+    const l = root.dataset.lang === "hy" ? "en" : "hy";
+    root.dataset.lang = l; root.lang = l;
+    try { localStorage.setItem("lf-lang", l); } catch (e) {}
+  });
+  try { const l = localStorage.getItem("lf-lang"); if (l === "en" || l === "hy") { root.dataset.lang = l; root.lang = l; } } catch (e) {}
+
+  if (DOWNLOAD_URL.startsWith("https://")) {
+    const a = document.getElementById("dlLink");
+    a.href = DOWNLOAD_URL; a.hidden = false;
+    document.getElementById("dlNone").hidden = true;
+  }
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
