@@ -244,7 +244,7 @@ class HintForm : Form
 
     static HintForm current;
 
-    public static void ShowAt(string text, Point p)
+    public static void ShowAt(string text, Point p, int ms)
     {
         if (current != null && !current.IsDisposed) current.Close();
         HintForm f = new HintForm(text);
@@ -268,7 +268,7 @@ class HintForm : Form
             f.Region = new Region(gp);
         }
         Timer t = new Timer();
-        t.Interval = 1300;
+        t.Interval = ms;
         t.Tick += delegate { t.Stop(); t.Dispose(); if (!f.IsDisposed) f.Close(); };
         t.Start();
     }
@@ -345,6 +345,8 @@ class WelcomeForm : Form
                        : Ui.L("Tap " + key + " twice again to undo.", "Եվս երկու անգամ " + key + "՝ հետ վերադարձնելու համար։"));
         tips.Add(Ui.L("For text typed earlier: select it, then " + Ui.TwiceEn + ".",
                       "Ավելի վաղ տպած տեքստի համար՝ նշեք այն, ապա " + Ui.TwiceHy + "։"));
+        tips.Add(Ui.L("Copied text (a message, a web page): copy it, " + Ui.TwiceEn + " with nothing selected, then paste.",
+                      "Պատճենված տեքստ (նամակ, կայքէջ)՝ պատճենեք, առանց որևէ բան նշելու " + Ui.TwiceHy + ", ապա տեղադրեք։"));
         if (!pause && Settings.PauseKey) tips.Add(Ui.L("The Pause key works too.", "Կարող եք նաև սեղմել Pause ստեղնը։"));
         Label tipsLabel = Ui.Text("•  " + string.Join("\n•  ", tips.ToArray()), 10f, FontStyle.Regular, Ui.Ink, inner);
         tipsLabel.Margin = new Padding(0, Ui.Px(6), 0, Ui.Px(12));
@@ -633,11 +635,27 @@ class TrayApp : ApplicationContext
         Ui.Invoker = new Control();
         IntPtr force = Ui.Invoker.Handle; // create the handle on the UI thread
 
-        Fixer.Fixed = delegate (LayoutMap from, LayoutMap to, Point p)
+        Fixer.Fixed = delegate (LayoutMap from, LayoutMap to, Point p, FixKind kind)
         {
-            if (!Settings.ShowHint) return;
-            string text = "✓  " + from.ShortName + "  →  " + to.ShortName;
-            try { Ui.Invoker.BeginInvoke((Action)delegate { HintForm.ShowAt(text, p); }); } catch { }
+            string langs = from.ShortName + "  →  " + to.ShortName;
+            string text; int ms;
+            if (kind == FixKind.Replaced)
+            {
+                if (!Settings.ShowHint) return;
+                text = "✓  " + langs; ms = 1300;
+            }
+            else if (kind == FixKind.CopiedReadOnly)
+            {
+                // always shown: the person needs to know the result is on the clipboard
+                text = "✓  " + langs + "   " + Ui.L("Copied - paste with Ctrl+V", "Պատճենվեց՝ տեղադրեք Ctrl+V-ով");
+                ms = 3500;
+            }
+            else
+            {
+                text = "✓  " + Ui.L("Copied text fixed: ", "Պատճենված տեքստն ուղղվեց՝ ") + langs + "   " + Ui.L("paste with Ctrl+V", "տեղադրեք Ctrl+V-ով");
+                ms = 3500;
+            }
+            try { Ui.Invoker.BeginInvoke((Action)delegate { HintForm.ShowAt(text, p, ms); }); } catch { }
         };
 
         if (installMode)
@@ -684,6 +702,7 @@ class TrayApp : ApplicationContext
         ContextMenuStrip menu = new ContextMenuStrip();
         menu.Font = Ui.F(10f);
         ToolStripItem guide = menu.Items.Add(Ui.L("How to use", "Ինչպես օգտագործել"), null, delegate { ShowWelcome(); });
+        menu.Items.Add(Ui.L("Fix copied text", "Ուղղել պատճենված տեքստը"), null, delegate { Fixer.FixClipboard(); });
         menu.Items.Add(Ui.L("Settings", "Կարգավորումներ"), null, delegate { ShowSettings(); });
         menu.Items.Add(Fixer.Enabled ? Ui.L("Pause", "Դադարեցնել") : Ui.L("Resume", "Վերսկսել"), null,
             delegate { Fixer.Enabled = !Fixer.Enabled; RefreshTexts(); });

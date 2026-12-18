@@ -123,6 +123,14 @@ class LayoutMap
     }
 }
 
+/// <summary>What a fix did, for the hint text.</summary>
+enum FixKind
+{
+    Replaced,       // typed or selected text was replaced in place
+    CopiedReadOnly, // selected text couldn't be edited: the fixed text is on the clipboard
+    Clipboard       // the copied text on the clipboard was fixed
+}
+
 static class Fixer
 {
     public const int LANG_EN = 0x0409, LANG_HY = 0x042B, LANG_RU = 0x0419;
@@ -148,7 +156,7 @@ static class Fixer
     public static int EnglishTargetLang = LANG_HY;
 
     /// <summary>Called on a worker thread after a fix: (from, to, screen point near the caret).</summary>
-    public static Action<LayoutMap, LayoutMap, Point> Fixed;
+    public static Action<LayoutMap, LayoutMap, Point, FixKind> Fixed;
 
     static IntPtr kbHook, mouseHook;
     static Native.HookProc kbProc, mouseProc; // keep delegates alive
@@ -398,7 +406,7 @@ static class Fixer
         {
             if (Buf.Count == keys.Count) BufLayout = to.Hkl; // next trigger flips it back
         }
-        Notify(from, to, wnd);
+        Notify(from, to, wnd, FixKind.Replaced);
     }
 
     public static string ConvertText(string text)
@@ -448,36 +456,67 @@ static class Fixer
         return 0;
     }
 
-    static void ConvertSelection(IntPtr wnd)
+    /// <summary>
+    /// Waits while still answering window messages. Once we have put something on the clipboard,
+    /// Windows makes this thread its owner, and another app's Ctrl+C has to wait for us to reply.
+    /// </summary>
+    static void PumpSleep(int ms)
     {
-        WaitModifiersReleased();
-        IDataObject saved = SaveClipboard();
+        int end = Environment.TickCount + ms;
+        while (Environment.TickCount - end < 0) { Application.DoEvents(); Thread.Sleep(10); }
+    }
+
+    /// <summary>Copies with Ctrl+C and returns the copied text, or null if nothing was copied.</summary>
+    static string CopySelection(out bool emptySelectionCopy) { return CopySelection(out emptySelectionCopy, 700); }
+
+    static string CopySelection(out bool emptySelectionCopy, int timeoutMs)
+    {
+        emptySelectionCopy = false;
         uint seq = Native.GetClipboardSequenceNumber();
         SendCtrl(0x43); // Ctrl+C
         int waited = 0;
-        while (Native.GetClipboardSequenceNumber() == seq && waited < 700) { Thread.Sleep(20); waited += 20; }
-        if (Native.GetClipboardSequenceNumber() == seq) return; // nothing selected
+        while (Native.GetClipboardSequenceNumber() == seq && waited < timeoutMs) { PumpSleep(20); waited += 20; }
+        PumpSleep(30); // let the app finish writing
+        if (Native.GetClipboardSequenceNumber() == seq) return null; // nothing selected
 
         string text = null;
-        bool emptySelectionCopy = false;
+        bool empty = false;
         Retry(delegate
         {
             IDataObject d = Clipboard.GetDataObject();
             if (d == null) return;
             if (d.GetDataPresent(DataFormats.UnicodeText)) text = (string)d.GetData(DataFormats.UnicodeText);
-            // VS Code copies the whole line when nothing is selected - don't touch that
+            // VS Code copies the whole line when nothing is selected - that's not a selection
             if (d.GetDataPresent("vscode-editor-data"))
             {
                 object o = d.GetData("vscode-editor-data");
                 string json = o is MemoryStream ? Encoding.UTF8.GetString(((MemoryStream)o).ToArray()) : Convert.ToString(o);
-                if (json != null && json.Replace(" ", "").Contains("\"isFromEmptySelection\":true")) emptySelectionCopy = true;
+                if (json != null && json.Replace(" ", "").Contains("\"isFromEmptySelection\":true")) empty = true;
             }
         });
+        emptySelectionCopy = empty;
+        return text;
+    }
 
-        LayoutMap from = null, to = null;
-        string conv = null;
-        if (text != null && !emptySelectionCopy) conv = ConvertText(text, out from, out to);
-        if (conv == null || conv == text || to == null)
+    static void ConvertSelection(IntPtr wnd)
+    {
+        WaitModifiersReleased();
+        IDataObject saved = SaveClipboard();
+        bool emptySelectionCopy;
+        string text = CopySelection(out emptySelectionCopy);
+        Log("selection copy: " + (text ?? "<nothing>") + (emptySelectionCopy ? " (empty-selection copy)" : ""));
+
+        if (text == null || emptySelectionCopy)
+        {
+            // nothing selected: fix the text that was copied earlier instead
+            if (emptySelectionCopy) RestoreClipboard(saved);
+            ConvertClipboard(wnd);
+            return;
+        }
+
+        LayoutMap from, to;
+        string conv = ConvertText(text, out from, out to);
+        if (conv == text || to == null)
         {
             RestoreClipboard(saved);
             return;
@@ -485,17 +524,62 @@ static class Fixer
 
         Retry(delegate { Clipboard.SetText(conv); });
         SendCtrl(0x56); // Ctrl+V
-        Thread.Sleep(350);
+        PumpSleep(250);
+
+        // Was it pasted? In an editable box the selection is gone now, so Ctrl+C copies nothing.
+        // In read-only text (web page, received message) the same text is still selected.
+        bool dummy;
+        string after = CopySelection(out dummy, 450);
+        Log("after paste, copy again: " + (after ?? "<nothing>") + "  same as before: " + (after == text));
+        if (after != null && after == text)
+        {
+            Retry(delegate { Clipboard.SetText(conv); }); // keep the fixed text to paste elsewhere
+            Notify(from, to, wnd, FixKind.CopiedReadOnly);
+            return;
+        }
+
         RestoreClipboard(saved);
         SwitchLayout(wnd, to.Hkl);
-        Notify(from, to, wnd);
+        Notify(from, to, wnd, FixKind.Replaced);
     }
 
-    static void Notify(LayoutMap from, LayoutMap to, IntPtr wnd)
+    /// <summary>Converts the text on the clipboard in place. Returns false if there was nothing to fix.</summary>
+    static bool ConvertClipboard(IntPtr wnd)
     {
-        Action<LayoutMap, LayoutMap, Point> h = Fixed;
+        string text = null;
+        Retry(delegate { if (Clipboard.ContainsText()) text = Clipboard.GetText(); });
+        Log("clipboard fix, clipboard has: " + (text ?? "<no text>"));
+        if (string.IsNullOrEmpty(text)) return false;
+        LayoutMap from, to;
+        string conv = ConvertText(text, out from, out to);
+        if (to == null || conv == text) return false;
+        Retry(delegate { Clipboard.SetText(conv); });
+        Notify(from, to, wnd, FixKind.Clipboard);
+        return true;
+    }
+
+    /// <summary>Developer log (only set for test copies).</summary>
+    public static string LogPath;
+    static void Log(string s)
+    {
+        if (LogPath == null) return;
+        try { File.AppendAllText(LogPath, DateTime.Now.ToString("HH:mm:ss.fff") + "  " + s + Environment.NewLine, Encoding.UTF8); } catch { }
+    }
+
+    /// <summary>For the tray menu: fix the copied text now.</summary>
+    public static void FixClipboard()
+    {
+        Thread t = new Thread(delegate () { try { ConvertClipboard(IntPtr.Zero); } catch { } });
+        t.SetApartmentState(ApartmentState.STA);
+        t.IsBackground = true;
+        t.Start();
+    }
+
+    static void Notify(LayoutMap from, LayoutMap to, IntPtr wnd, FixKind kind)
+    {
+        Action<LayoutMap, LayoutMap, Point, FixKind> h = Fixed;
         if (h == null) return;
-        try { h(from, to, CaretPoint(wnd)); } catch { }
+        try { h(from, to, CaretPoint(wnd), kind); } catch { }
     }
 
     /// <summary>Screen point just below the text caret, or the mouse cursor if the app has no caret.</summary>

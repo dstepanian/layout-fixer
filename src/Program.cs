@@ -13,13 +13,13 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Fixes text typed in the wrong keyboard layout (Armenian / English / Russian)")]
 [assembly: AssemblyCopyright("Copyright © 2026 David Stepanian. MIT License.")]
 [assembly: AssemblyCompany("David Stepanian")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
-[assembly: AssemblyInformationalVersion("1.0.1")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyInformationalVersion("1.1.0")]
 
 static class Program
 {
-    public const string VersionText = "1.0.1";
+    public const string VersionText = "1.1";
     public static TrayApp Tray;
 
     static Mutex mutex;
@@ -120,6 +120,12 @@ static class Program
 
         Fixer.LoadLayouts();
         Settings.ApplyToEngine();
+        if (suffix.Length > 0)
+        {
+            // test copy: listen to double Shift only, so it never collides with an installed copy (Ctrl/Pause)
+            Fixer.UseDoubleCtrl = false; Fixer.UsePauseKey = false; Fixer.UseDoubleShift = true;
+            for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "--log") Fixer.LogPath = args[i + 1];
+        }
 
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);

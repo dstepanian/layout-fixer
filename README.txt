@@ -1,5 +1,5 @@
-LayoutFixer 1.0.1
-==================
+LayoutFixer 1.1
+================
 
 ՀԱՅԵՐԵՆ
 -------
@@ -15,6 +15,7 @@ LayoutFixer 1.0.1
 Օգտագործում
   • Ctrl երկու անգամ - ուղղել նոր տպածը (կրկին երկու անգամ՝ հետ վերադարձնել)
   • Նշեք ցանկացած տեքստ, ապա Ctrl երկու անգամ - ուղղել նշված տեքստը
+  • Պատճենված տեքստ՝ պատճենեք, առանց որևէ բան նշելու Ctrl երկու անգամ, ապա տեղադրեք
   • Pause ստեղնը նույնպես աշխատում է
   • Պատկերակը ժամացույցի մոտ է. սեղմեք այն՝ կարգավորումների համար։
 
@@ -39,6 +40,7 @@ Install
 Use
   • Tap Ctrl twice - fix what you just typed (tap twice again to undo)
   • Select any text, then tap Ctrl twice - fix the selection
+  • Copied text: copy it, tap Ctrl twice with nothing selected, then paste
   • The Pause key works too
   • The icon sits near the clock; click it for settings.
 
