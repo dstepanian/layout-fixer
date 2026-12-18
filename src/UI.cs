@@ -541,6 +541,10 @@ class SettingsForm : Form
         guide.Margin = new Padding(0, Ui.Px(12), 0, Ui.Px(8));
         guide.LinkClicked += delegate { Program.Tray.ShowWelcome(); };
         body.Controls.Add(guide);
+
+        Label copy = Ui.Text("© 2026 David Stepanian · MIT License", 8.5f, FontStyle.Regular, Color.FromArgb(107, 114, 128), inner);
+        copy.Margin = new Padding(0, Ui.Px(4), 0, Ui.Px(4));
+        body.Controls.Add(copy);
         root.Controls.Add(body);
 
         Panel footer = new Panel();

@@ -50,3 +50,6 @@ Uninstall
   Tray icon → Settings → Uninstall.
 
 Works with English, Armenian (any Armenian layout) and Russian keyboards on Windows 10/11.
+
+Copyright © 2026 David Stepanian. MIT License.
+https://github.com/dstepanian/layout-fixer
